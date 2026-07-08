@@ -56,6 +56,14 @@
                             Background="Transparent" BorderThickness="0"
                             Foreground="{DynamicResource BrushTextSecondary}"
                             Click="Minimize_Click" />
+                    <Button x:Name="MaximizeButton"
+                            Content="&#xE922;"
+                            FontFamily="Segoe MDL2 Assets"
+                            FontSize="11"
+                            Width="44" Height="44"
+                            Background="Transparent" BorderThickness="0"
+                            Foreground="{DynamicResource BrushTextSecondary}"
+                            Click="Maximize_Click" />
                     <Button x:Name="CloseButton"
                             Content="✕"
                             Width="44" Height="44"

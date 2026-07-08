@@ -1,6 +1,8 @@
-using System.ComponentModel;
+﻿using System.ComponentModel;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Input;
+using System.Windows.Interop;
 using CallSentry.App.ViewModels;
 
 namespace CallSentry.App.Views;
@@ -23,6 +25,10 @@ public partial class ShellWindow : Window
         InitializeComponent();
         _shellViewModel = new ShellViewModel();
         DataContext = _shellViewModel;
+
+        SourceInitialized += ShellWindow_SourceInitialized;
+        StateChanged += (_, _) => UpdateMaximizeGlyph();
+        UpdateMaximizeGlyph();
     }
 
     public ShellWindow(
@@ -68,13 +74,126 @@ public partial class ShellWindow : Window
 
     private void TitleBar_MouseDown(object sender, MouseButtonEventArgs e)
     {
-        if (e.ChangedButton == MouseButton.Left)
+        if (e.ChangedButton != MouseButton.Left)
         {
-            DragMove();
+            return;
         }
+
+        if (e.ClickCount == 2)
+        {
+            ToggleMaximize();
+            return;
+        }
+
+        DragMove();
     }
 
     private void Minimize_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
 
+    private void Maximize_Click(object sender, RoutedEventArgs e) => ToggleMaximize();
+
+    private void ToggleMaximize()
+    {
+        WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+    }
+
+    private void UpdateMaximizeGlyph()
+    {
+        // Segoe MDL2 Assets: E922 = ChromeMaximize (rendered when Normal, offering to maximize),
+        // E923 = ChromeRestore (rendered when Maximized, offering to restore back down).
+        MaximizeButton.Content = WindowState == WindowState.Maximized ? "" : "";
+    }
+
     private void Close_Click(object sender, RoutedEventArgs e) => Close();
+
+    /// <summary>
+    /// WPF's WindowChrome, combined with WindowState=Maximized, has a long-standing bug: the
+    /// maximized window is sized to the full monitor bounds instead of the monitor's work area,
+    /// so content is pushed under the taskbar and past screen edges (looks "clipped/scattered").
+    /// The standard fix is to intercept WM_GETMINMAXINFO and compute the correct maximized
+    /// bounds/position from the work area ourselves.
+    /// </summary>
+    private void ShellWindow_SourceInitialized(object? sender, EventArgs e)
+    {
+        var handle = new WindowInteropHelper(this).Handle;
+        HwndSource.FromHwnd(handle)?.AddHook(WindowProc);
+    }
+
+    private static IntPtr WindowProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+    {
+        const int WM_GETMINMAXINFO = 0x0024;
+        if (msg == WM_GETMINMAXINFO)
+        {
+            ApplyWorkAreaMinMaxInfo(hwnd, lParam);
+            handled = true;
+        }
+
+        return IntPtr.Zero;
+    }
+
+    private static void ApplyWorkAreaMinMaxInfo(IntPtr hwnd, IntPtr lParam)
+    {
+        var mmi = Marshal.PtrToStructure<MINMAXINFO>(lParam);
+
+        var monitor = MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST);
+        if (monitor != IntPtr.Zero)
+        {
+            var monitorInfo = new MONITORINFO();
+            monitorInfo.cbSize = Marshal.SizeOf<MONITORINFO>();
+            GetMonitorInfo(monitor, ref monitorInfo);
+
+            var workArea = monitorInfo.rcWork;
+            var monitorArea = monitorInfo.rcMonitor;
+
+            mmi.ptMaxPosition.X = Math.Abs(workArea.Left - monitorArea.Left);
+            mmi.ptMaxPosition.Y = Math.Abs(workArea.Top - monitorArea.Top);
+            mmi.ptMaxSize.X = Math.Abs(workArea.Right - workArea.Left);
+            mmi.ptMaxSize.Y = Math.Abs(workArea.Bottom - workArea.Top);
+        }
+
+        Marshal.StructureToPtr(mmi, lParam, true);
+    }
+
+    private const int MONITOR_DEFAULTTONEAREST = 0x00000002;
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr MonitorFromWindow(IntPtr hwnd, int flags);
+
+    [DllImport("user32.dll")]
+    private static extern bool GetMonitorInfo(IntPtr hMonitor, ref MONITORINFO lpmi);
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct POINT
+    {
+        public int X;
+        public int Y;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct RECT
+    {
+        public int Left;
+        public int Top;
+        public int Right;
+        public int Bottom;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct MINMAXINFO
+    {
+        public POINT ptReserved;
+        public POINT ptMaxSize;
+        public POINT ptMaxPosition;
+        public POINT ptMinTrackSize;
+        public POINT ptMaxTrackSize;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct MONITORINFO
+    {
+        public int cbSize;
+        public RECT rcMonitor;
+        public RECT rcWork;
+        public int dwFlags;
+    }
 }

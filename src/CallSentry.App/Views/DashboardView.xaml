@@ -122,13 +122,13 @@
             </WrapPanel>
 
             <!-- Actions -->
-            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                <Button Content="{Binding ToggleServiceButtonText}" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ToggleServiceCommand}" Margin="0,0,8,0" />
-                <Button Content="Hozir sinxronlash" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding SyncNowCommand}" Margin="0,0,8,0" />
-                <Button Content="Tarixni ochish" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding OpenHistoryCommand}" Margin="0,0,8,0" />
-                <Button Content="Sozlamalarni ochish" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding OpenSettingsCommand}" Margin="0,0,8,0" />
-                <Button Content="Chiqish" Style="{StaticResource DangerButtonStyle}" Command="{Binding ExitCommand}" />
-            </StackPanel>
+            <WrapPanel Orientation="Horizontal" Margin="0,8,0,0">
+                <Button Content="{Binding ToggleServiceButtonText}" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ToggleServiceCommand}" Margin="0,0,8,8" />
+                <Button Content="Hozir sinxronlash" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding SyncNowCommand}" Margin="0,0,8,8" />
+                <Button Content="Tarixni ochish" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding OpenHistoryCommand}" Margin="0,0,8,8" />
+                <Button Content="Sozlamalarni ochish" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding OpenSettingsCommand}" Margin="0,0,8,8" />
+                <Button Content="Chiqish" Style="{StaticResource DangerButtonStyle}" Command="{Binding ExitCommand}" Margin="0,0,0,8" />
+            </WrapPanel>
 
         </StackPanel>
     </ScrollViewer>

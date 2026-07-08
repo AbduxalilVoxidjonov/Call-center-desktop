@@ -21,15 +21,15 @@
         </Grid.RowDefinitions>
 
         <!-- Filters -->
-        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,16" VerticalAlignment="Center">
-            <TextBox Width="240" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+        <WrapPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,16">
+            <TextBox Width="240" Margin="0,0,0,8" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
                      Tag="Raqam yoki kontakt bo'yicha qidirish" />
-            <TextBlock Text="dan" Margin="16,0,8,0" VerticalAlignment="Center" Foreground="{DynamicResource BrushTextSecondary}" />
-            <DatePicker SelectedDate="{Binding FromDate}" />
-            <TextBlock Text="gacha" Margin="16,0,8,0" VerticalAlignment="Center" Foreground="{DynamicResource BrushTextSecondary}" />
-            <DatePicker SelectedDate="{Binding ToDate}" />
-            <Button Content="Qidirish" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding LoadCommand}" Margin="16,0,0,0" />
-        </StackPanel>
+            <TextBlock Text="dan" Margin="16,0,8,8" VerticalAlignment="Center" Foreground="{DynamicResource BrushTextSecondary}" />
+            <DatePicker SelectedDate="{Binding FromDate}" Margin="0,0,0,8" />
+            <TextBlock Text="gacha" Margin="16,0,8,8" VerticalAlignment="Center" Foreground="{DynamicResource BrushTextSecondary}" />
+            <DatePicker SelectedDate="{Binding ToDate}" Margin="0,0,0,8" />
+            <Button Content="Qidirish" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding LoadCommand}" Margin="16,0,0,8" />
+        </WrapPanel>
 
         <!-- Master-detail -->
         <Grid Grid.Row="1">
