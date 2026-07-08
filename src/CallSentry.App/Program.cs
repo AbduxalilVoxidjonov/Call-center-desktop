@@ -157,11 +157,27 @@ public static class Program
             if (shuttingDown) return;
             shuttingDown = true;
 
+            Log.Information("Exiting (user requested)");
             shellWindow?.AllowRealExit();
             trayService?.Dispose();
-            _ = sip.StopAsync();
-            _ = ws.DisconnectAsync();
-            try { host.StopAsync().GetAwaiter().GetResult(); } catch (Exception ex) { Log.Warning(ex, "Error stopping host during shutdown"); }
+
+            // The whole process is about to terminate — never block the UI thread waiting
+            // for network cleanup (SIP BYE, WS close, a possibly in-flight sync HTTP call)
+            // to finish gracefully. Let it race in the background with a short grace period;
+            // the app closes immediately either way instead of appearing to hang on exit.
+            var cleanupTask = Task.Run(async () =>
+            {
+                try
+                {
+                    await Task.WhenAll(sip.StopAsync(), ws.DisconnectAsync(), host.StopAsync());
+                }
+                catch (Exception ex)
+                {
+                    Log.Warning(ex, "Error during background cleanup on exit (ignored, exiting anyway)");
+                }
+            });
+            _ = Task.WhenAny(cleanupTask, Task.Delay(TimeSpan.FromSeconds(2)));
+
             app.Shutdown();
         }
 

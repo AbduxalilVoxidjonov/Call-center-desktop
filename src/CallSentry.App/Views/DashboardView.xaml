@@ -13,6 +13,7 @@
         <conv:StateToBrushConverter x:Key="StateToBrushConverter" />
         <conv:HealthToBrushConverter x:Key="HealthToBrushConverter" />
         <conv:StringNotEmptyToVisibilityConverter x:Key="StringNotEmptyToVisibilityConverter" />
+        <conv:ZeroCountToVisibilityConverter x:Key="ZeroCountToVisibilityConverter" />
 
         <Style x:Key="StatusCardStyle" TargetType="Border" BasedOn="{StaticResource CardBorderStyle}">
             <Setter Property="Margin" Value="0,0,12,12" />
@@ -63,28 +64,86 @@
                 </Grid>
             </Border>
 
-            <!-- Manual dial -->
+            <!-- Manual dial: recent numbers on the left, numeric keypad on the right -->
             <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,20">
                 <StackPanel>
                     <TextBlock Text="Qo'ng'iroq qilish" FontWeight="SemiBold" FontSize="15" Margin="0,0,0,12" />
                     <Grid>
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="220" />
+                            <ColumnDefinition Width="20" />
+                            <ColumnDefinition Width="240" />
                         </Grid.ColumnDefinitions>
-                        <TextBox Grid.Column="0"
-                                 Text="{Binding DialNumber, UpdateSourceTrigger=PropertyChanged}"
-                                 Tag="Raqamni kiriting, masalan +998901234567"
-                                 Margin="0,0,12,0" />
-                        <Button Grid.Column="1"
-                                Content="Qo'ng'iroq qilish"
-                                Style="{StaticResource PrimaryButtonStyle}"
-                                Command="{Binding DialCommand}" />
+
+                        <!-- Left: recently called numbers (click to fill the number field) -->
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="So'nggi raqamlar" FontSize="12" Foreground="{DynamicResource BrushTextSecondary}" Margin="0,0,0,8" />
+                            <ScrollViewer MaxHeight="280" VerticalScrollBarVisibility="Auto">
+                                <ItemsControl ItemsSource="{Binding RecentNumbers}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Button Content="{Binding}"
+                                                    Style="{StaticResource SecondaryButtonStyle}"
+                                                    HorizontalAlignment="Stretch"
+                                                    HorizontalContentAlignment="Left"
+                                                    Margin="0,0,0,6"
+                                                    Command="{Binding DataContext.SelectRecentNumberCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    CommandParameter="{Binding}" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                            <TextBlock Text="Hozircha qo'ng'iroqlar tarixi yo'q"
+                                       FontSize="12"
+                                       TextWrapping="Wrap"
+                                       Foreground="{DynamicResource BrushTextSecondary}"
+                                       Visibility="{Binding RecentNumbers.Count, Converter={StaticResource ZeroCountToVisibilityConverter}}" />
+                        </StackPanel>
+
+                        <!-- Right: number display + 1-9/*/0/# keypad -->
+                        <StackPanel Grid.Column="2">
+                            <TextBox Text="{Binding DialNumber, UpdateSourceTrigger=PropertyChanged}"
+                                     FontSize="20"
+                                     HorizontalContentAlignment="Center"
+                                     Margin="0,0,0,12"
+                                     Tag="Raqam" />
+
+                            <UniformGrid Columns="3" Rows="4">
+                                <Button Content="1" Style="{StaticResource SecondaryButtonStyle}" FontSize="16" Margin="4" Command="{Binding KeypadPressCommand}" CommandParameter="1" />
+                                <Button Content="2" Style="{StaticResource SecondaryButtonStyle}" FontSize="16" Margin="4" Command="{Binding KeypadPressCommand}" CommandParameter="2" />
+                                <Button Content="3" Style="{StaticResource SecondaryButtonStyle}" FontSize="16" Margin="4" Command="{Binding KeypadPressCommand}" CommandParameter="3" />
+                                <Button Content="4" Style="{StaticResource SecondaryButtonStyle}" FontSize="16" Margin="4" Command="{Binding KeypadPressCommand}" CommandParameter="4" />
+                                <Button Content="5" Style="{StaticResource SecondaryButtonStyle}" FontSize="16" Margin="4" Command="{Binding KeypadPressCommand}" CommandParameter="5" />
+                                <Button Content="6" Style="{StaticResource SecondaryButtonStyle}" FontSize="16" Margin="4" Command="{Binding KeypadPressCommand}" CommandParameter="6" />
+                                <Button Content="7" Style="{StaticResource SecondaryButtonStyle}" FontSize="16" Margin="4" Command="{Binding KeypadPressCommand}" CommandParameter="7" />
+                                <Button Content="8" Style="{StaticResource SecondaryButtonStyle}" FontSize="16" Margin="4" Command="{Binding KeypadPressCommand}" CommandParameter="8" />
+                                <Button Content="9" Style="{StaticResource SecondaryButtonStyle}" FontSize="16" Margin="4" Command="{Binding KeypadPressCommand}" CommandParameter="9" />
+                                <Button Content="*" Style="{StaticResource SecondaryButtonStyle}" FontSize="16" Margin="4" Command="{Binding KeypadPressCommand}" CommandParameter="*" />
+                                <Button Content="0" Style="{StaticResource SecondaryButtonStyle}" FontSize="16" Margin="4" Command="{Binding KeypadPressCommand}" CommandParameter="0" />
+                                <Button Content="#" Style="{StaticResource SecondaryButtonStyle}" FontSize="16" Margin="4" Command="{Binding KeypadPressCommand}" CommandParameter="#" />
+                            </UniformGrid>
+
+                            <Grid Margin="0,12,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="52" />
+                                </Grid.ColumnDefinitions>
+                                <Button Grid.Column="0"
+                                        Content="Qo'ng'iroq qilish"
+                                        Style="{StaticResource PrimaryButtonStyle}"
+                                        Command="{Binding DialCommand}"
+                                        Margin="0,0,8,0" />
+                                <Button Grid.Column="1"
+                                        Content="⌫"
+                                        Style="{StaticResource SecondaryButtonStyle}"
+                                        Command="{Binding BackspaceCommand}" />
+                            </Grid>
+                        </StackPanel>
                     </Grid>
                     <TextBlock Text="{Binding DialResultMessage}"
                                TextWrapping="Wrap"
                                FontSize="12"
-                               Margin="0,10,0,0"
+                               Margin="0,12,0,0"
                                Foreground="{DynamicResource BrushTextSecondary}"
                                Visibility="{Binding DialResultMessage, Converter={StaticResource StringNotEmptyToVisibilityConverter}}" />
                 </StackPanel>

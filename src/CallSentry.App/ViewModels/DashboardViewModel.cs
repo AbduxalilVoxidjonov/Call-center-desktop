@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.Windows.Threading;
 using CallSentry.App.Common;
 using CallSentry.App.Models;
@@ -14,12 +15,14 @@ public class DashboardViewModel : ObservableObject, IDisposable
 {
     private readonly AppState _appState;
     private readonly ISipGatewayService? _sip;
+    private readonly ICallDatabase? _db;
     private readonly DispatcherTimer _durationTimer;
 
-    public DashboardViewModel(AppState appState, ISipGatewayService? sip = null)
+    public DashboardViewModel(AppState appState, ISipGatewayService? sip = null, ICallDatabase? db = null)
     {
         _appState = appState;
         _sip = sip;
+        _db = db;
 
         _appState.PropertyChanged += OnAppStatePropertyChanged;
 
@@ -32,8 +35,54 @@ public class DashboardViewModel : ObservableObject, IDisposable
         OpenSettingsCommand = new RelayCommand(() => NavigateToSettingsRequested?.Invoke());
         ExitCommand = new RelayCommand(() => ExitRequested?.Invoke());
         DialCommand = new RelayCommand(async () => await DialAsync(), () => !IsDialing && !HasActiveCall && !string.IsNullOrWhiteSpace(DialNumber));
+        KeypadPressCommand = new RelayCommand<string>(digit => DialNumber += digit);
+        BackspaceCommand = new RelayCommand(() =>
+        {
+            if (DialNumber.Length > 0) DialNumber = DialNumber[..^1];
+        });
+        SelectRecentNumberCommand = new RelayCommand<string>(number =>
+        {
+            if (!string.IsNullOrEmpty(number)) DialNumber = number;
+        });
 
         UpdateTimerState();
+        _ = LoadRecentNumbersAsync();
+    }
+
+    /// <summary>Distinct remote numbers from local call history, most recent first — click one to fill DialNumber (redial).</summary>
+    public ObservableCollection<string> RecentNumbers { get; } = new();
+
+    public RelayCommand<string> KeypadPressCommand { get; }
+    public RelayCommand BackspaceCommand { get; }
+    public RelayCommand<string> SelectRecentNumberCommand { get; }
+
+    private async Task LoadRecentNumbersAsync()
+    {
+        if (_db == null) return;
+
+        try
+        {
+            var calls = await _db.GetHistoryAsync(limit: 200);
+            var distinctNumbers = calls
+                .Select(c => c.RemoteNumber)
+                .Where(n => !string.IsNullOrWhiteSpace(n))
+                .Distinct()
+                .Take(15)
+                .ToList();
+
+            System.Windows.Application.Current?.Dispatcher.Invoke(() =>
+            {
+                RecentNumbers.Clear();
+                foreach (var number in distinctNumbers)
+                {
+                    RecentNumbers.Add(number);
+                }
+            });
+        }
+        catch (Exception ex)
+        {
+            Serilog.Log.Warning(ex, "DashboardViewModel: failed to load recent numbers");
+        }
     }
 
     private string _dialNumber = "";
@@ -90,6 +139,8 @@ public class DashboardViewModel : ObservableObject, IDisposable
                 : "✗ Qo'ng'iroq qila olmadi (shlyuz ro'yxatdan o'tmagan yoki band).";
             if (success)
             {
+                if (RecentNumbers.Contains(number)) RecentNumbers.Remove(number);
+                RecentNumbers.Insert(0, number);
                 DialNumber = "";
             }
         }
