@@ -13,6 +13,13 @@ dotnet restore src\CallSentry.App\CallSentry.App.csproj
 dotnet build src\CallSentry.App\CallSentry.App.csproj -c Release
 ```
 
+## Diagnostics: headless UI snapshot tool
+
+`CallSentry.exe --snapshot` renders every window/view to PNG files under a
+`snapshots\` folder next to the exe, entirely off-screen (no visible window, no
+interactive desktop session needed) — useful for catching layout/theming bugs in
+environments without an attached display. Not part of the normal app flow.
+
 ## Publish a single-file .exe
 
 ```powershell
