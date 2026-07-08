@@ -16,7 +16,9 @@
     <PublishSingleFile>true</PublishSingleFile>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
     <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
-    <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- WPF's data-binding engine (XmlLanguage/BindingExpression culture resolution) throws
+         at runtime under Invariant Globalization mode, so it must stay off for a WPF app. -->
+    <InvariantGlobalization>false</InvariantGlobalization>
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
     <Product>CallSentry Desktop</Product>
     <Version>1.0.0</Version>
