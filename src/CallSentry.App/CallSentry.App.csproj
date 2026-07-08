@@ -36,4 +36,27 @@
     <None Include="appsettings.json" CopyToOutputDirectory="PreserveNewest" Condition="Exists('appsettings.json')" />
   </ItemGroup>
 
+  <!-- UseWPF + UseWindowsForms together both contribute an implicit global "using", which
+       makes common type names (UserControl, KeyEventArgs, Brush, Brushes, ...) ambiguous
+       everywhere. WinForms/System.Drawing are only needed for TrayService's NotifyIcon,
+       which already has its own explicit "using System.Windows.Forms;"/"using System.Drawing;"
+       — so drop the global ones and keep WPF's implicit usings. -->
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+
+  <!-- The WPF/WindowsDesktop SDK's own implicit-usings set replaces (rather than extends)
+       Microsoft.NET.Sdk's base list, so the usual System.IO/System.Net.Http/System.Threading.*
+       global usings are missing by default here. Re-add them centrally instead of adding
+       explicit using directives to every file that needs Path/File/FileStream/HttpClient/etc. -->
+  <ItemGroup>
+    <Using Include="System.IO" />
+    <Using Include="System.Net.Http" />
+    <Using Include="System.Threading" />
+    <Using Include="System.Threading.Tasks" />
+    <Using Include="System.Collections.Generic" />
+    <Using Include="System.Linq" />
+  </ItemGroup>
+
 </Project>
