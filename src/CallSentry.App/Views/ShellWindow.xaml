@@ -100,12 +100,22 @@
 
             <!-- Content -->
             <Grid Grid.Column="1">
-                <views:DashboardView x:Name="DashboardViewInstance"
-                                      Visibility="{Binding IsDashboardSelected, Converter={StaticResource BoolToVisibilityConverter}}" />
-                <views:HistoryView x:Name="HistoryViewInstance"
-                                    Visibility="{Binding IsHistorySelected, Converter={StaticResource BoolToVisibilityConverter}}" />
-                <views:SettingsView x:Name="SettingsViewInstance"
-                                     Visibility="{Binding IsSettingsSelected, Converter={StaticResource BoolToVisibilityConverter}}" />
+                <!--
+                    Each view's own DataContext is overridden in code-behind to its own ViewModel
+                    (DashboardViewModel/HistoryViewModel/SettingsViewModel), which would break a
+                    Visibility binding placed directly on the view itself (IsDashboardSelected etc.
+                    only exist on ShellViewModel, the Window's DataContext). So Visibility is bound
+                    on this wrapping Grid instead, which still inherits the Window's DataContext.
+                -->
+                <Grid Visibility="{Binding IsDashboardSelected, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <views:DashboardView x:Name="DashboardViewInstance" />
+                </Grid>
+                <Grid Visibility="{Binding IsHistorySelected, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <views:HistoryView x:Name="HistoryViewInstance" />
+                </Grid>
+                <Grid Visibility="{Binding IsSettingsSelected, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <views:SettingsView x:Name="SettingsViewInstance" />
+                </Grid>
             </Grid>
         </Grid>
     </Grid>

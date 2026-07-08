@@ -30,8 +30,27 @@ namespace CallSentry.App;
 public static class Program
 {
     [STAThread]
-    public static void Main()
+    public static void Main(string[] args)
     {
+        if (args.Contains("--snapshot"))
+        {
+            Diagnostics.SnapshotTool.Run();
+            return;
+        }
+
+        using var singleInstanceMutex = new Mutex(initiallyOwned: true, "CallSentry.Desktop.SingleInstance", out var createdNew);
+        if (!createdNew)
+        {
+            // Another instance is already running (and already owns the tray icon, SIP
+            // listener port, etc.) — surface it instead of silently spawning a second one.
+            MessageBox.Show(
+                "CallSentry Desktop allaqachon ishlab turibdi (tray ikonkasini tekshiring).",
+                "CallSentry Desktop",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+            return;
+        }
+
         LoggingSetup.Configure();
         Log.Information("=== CallSentry Desktop starting ===");
 
