@@ -57,7 +57,7 @@
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="Vaqt" Binding="{Binding StartedAt, StringFormat='dd.MM.yyyy HH:mm'}" Width="140" />
                     <DataGridTextColumn Header="Raqam/Kontakt" Binding="{Binding DisplayName}" Width="*" />
-                    <DataGridTextColumn Header="Yo'nalish" Binding="{Binding Direction, Converter={StaticResource DirectionToGlyphConverter}}" Width="80" />
+                    <DataGridTextColumn Header="Yo'nalish" Binding="{Binding Direction, Converter={StaticResource DirectionToGlyphConverter}}" Width="110" />
                     <DataGridTextColumn Header="Davomiylik" Binding="{Binding DurationSec, Converter={StaticResource DurationSecondsToTimeStringConverter}}" Width="90" />
                     <DataGridTextColumn Header="Sinxronizatsiya" Binding="{Binding SyncStatus, Converter={StaticResource SyncStatusToGlyphConverter}}" Width="110" />
                 </DataGrid.Columns>

@@ -31,8 +31,76 @@ public class DashboardViewModel : ObservableObject, IDisposable
         OpenHistoryCommand = new RelayCommand(() => NavigateToHistoryRequested?.Invoke());
         OpenSettingsCommand = new RelayCommand(() => NavigateToSettingsRequested?.Invoke());
         ExitCommand = new RelayCommand(() => ExitRequested?.Invoke());
+        DialCommand = new RelayCommand(async () => await DialAsync(), () => !IsDialing && !HasActiveCall && !string.IsNullOrWhiteSpace(DialNumber));
 
         UpdateTimerState();
+    }
+
+    private string _dialNumber = "";
+    public string DialNumber
+    {
+        get => _dialNumber;
+        set
+        {
+            if (SetField(ref _dialNumber, value))
+            {
+                DialCommand.RaiseCanExecuteChanged();
+            }
+        }
+    }
+
+    private bool _isDialing;
+    public bool IsDialing
+    {
+        get => _isDialing;
+        set
+        {
+            if (SetField(ref _isDialing, value))
+            {
+                DialCommand.RaiseCanExecuteChanged();
+            }
+        }
+    }
+
+    private string _dialResultMessage = "";
+    public string DialResultMessage
+    {
+        get => _dialResultMessage;
+        set => SetField(ref _dialResultMessage, value);
+    }
+
+    public RelayCommand DialCommand { get; }
+
+    private async Task DialAsync()
+    {
+        if (_sip == null)
+        {
+            DialResultMessage = "✗ SIP xizmati mavjud emas.";
+            return;
+        }
+
+        IsDialing = true;
+        DialResultMessage = "";
+        try
+        {
+            var number = DialNumber.Trim();
+            var success = await _sip.DialAsync(number);
+            DialResultMessage = success
+                ? $"Qo'ng'iroq boshlandi: {number}"
+                : "✗ Qo'ng'iroq qila olmadi (shlyuz ro'yxatdan o'tmagan yoki band).";
+            if (success)
+            {
+                DialNumber = "";
+            }
+        }
+        catch (Exception ex)
+        {
+            DialResultMessage = $"✗ Xatolik: {ex.Message}";
+        }
+        finally
+        {
+            IsDialing = false;
+        }
     }
 
     /// <summary>Raised when the "Tarixni ochish" button is clicked — the Shell/host wires this to switch the active tab.</summary>
@@ -123,6 +191,7 @@ public class DashboardViewModel : ObservableObject, IDisposable
                 OnPropertyChanged(nameof(CurrentCall));
                 OnPropertyChanged(nameof(ActiveCallDurationDisplay));
                 UpdateTimerState();
+                DialCommand.RaiseCanExecuteChanged();
                 break;
             case nameof(AppState.IsLoggedIn):
                 OnPropertyChanged(nameof(IsLoggedIn));

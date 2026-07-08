@@ -8,7 +8,7 @@ namespace CallSentry.App.Converters;
 public class DirectionToGlyphConverter : IValueConverter
 {
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
-        => value is CallDirection dir && dir == CallDirection.Outbound ? "↑" : "↓";
+        => value is CallDirection dir && dir == CallDirection.Outbound ? "↑ Chiquvchi" : "↓ Kiruvchi";
 
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
         => throw new NotSupportedException();
