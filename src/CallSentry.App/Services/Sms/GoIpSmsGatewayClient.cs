@@ -1,3 +1,4 @@
+using System.Net.Http;
 using CallSentry.App.Services.Contracts;
 using Serilog;
 

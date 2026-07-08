@@ -45,7 +45,7 @@ public class SettingsViewModel : ObservableObject
         SaveCommand = new RelayCommand(Save);
         TestConnectionCommand = new RelayCommand(async () => await TestConnectionAsync());
         RestartServiceCommand = new RelayCommand(RestartService);
-        LogoutCommand = new RelayCommand(() => LogoutRequested?.Invoke());
+        LogoutCommand = new RelayCommand(Logout);
         OpenLogsFolderCommand = new RelayCommand(OpenLogsFolder);
     }
 
@@ -191,6 +191,28 @@ public class SettingsViewModel : ObservableObject
         {
             TestConnectionResult = $"✗ Xatolik: {ex.Message}";
         }
+    }
+
+    /// <summary>
+    /// Settings > Hisob's "Chiqish" — like Dashboard's "Chiqish", this exits the whole app
+    /// (ShellWindow wires LogoutRequested to the same full-shutdown path as ExitRequested).
+    /// The difference is this also clears the saved session first, so the app shows the
+    /// Login screen instead of auto-reconnecting the next time it's launched.
+    /// </summary>
+    private void Logout()
+    {
+        _secureStore.ClearSecret(SecretKeys.AuthToken);
+        _secureStore.SaveConfig(new AppConfig
+        {
+            ServerUrl = ServerUrl,
+            GatewayHost = GatewayHost,
+            GatewayHttpPort = GatewayHttpPort,
+            GatewaySmsUsername = GatewaySmsUsername,
+            SipListenPort = SipListenPort,
+            AutoStartWithWindows = AutoStartWithWindows,
+            // Login/AgentId/WsUrl intentionally cleared so IsLoggedIn is false on next launch.
+        });
+        LogoutRequested?.Invoke();
     }
 
     private void RestartService()

@@ -16,8 +16,24 @@ public abstract class ObservableObject : INotifyPropertyChanged
         return true;
     }
 
+    /// <summary>
+    /// Raises PropertyChanged, marshaling onto the WPF UI thread if called from a background
+    /// thread (SIP/WebSocket/sync callbacks all mutate AppState/ViewModels off the UI thread).
+    /// Bound controls would otherwise throw "the calling thread cannot access this object"
+    /// on the very first cross-thread update.
+    /// </summary>
     protected void OnPropertyChanged([CallerMemberName] string? propertyName = null)
-        => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+    {
+        var dispatcher = System.Windows.Application.Current?.Dispatcher;
+        if (dispatcher != null && !dispatcher.CheckAccess())
+        {
+            dispatcher.BeginInvoke(new Action(() => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName))));
+        }
+        else
+        {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        }
+    }
 }
 
 /// <summary>A no-argument command for XAML Command bindings — no external MVVM package dependency.</summary>

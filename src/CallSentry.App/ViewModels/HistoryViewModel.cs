@@ -116,10 +116,21 @@ public class HistoryViewModel : ObservableObject
         }
     }
 
-    private Task ResendSelectedAsync()
+    private async Task ResendSelectedAsync()
     {
-        // TODO: wire to OfflineQueueService once it exposes a "requeue this call" method —
-        // for now this is a no-op placeholder so the button is functional but inert.
-        return Task.CompletedTask;
+        var call = SelectedCall;
+        if (call == null) return;
+
+        call.SyncStatus = SyncStatus.Pending;
+        await _db.UpdateCallAsync(call);
+        await _db.EnqueueOutboxAsync(new OutboxItem
+        {
+            Type = "call_sync",
+            CallLocalId = call.LocalId,
+            PayloadJson = "{}",
+            NextAttemptAt = DateTimeOffset.UtcNow
+        });
+
+        OnPropertyChanged(nameof(ShowResendButton));
     }
 }
