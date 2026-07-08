@@ -1,0 +1,28 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- CallSentry Desktop — Light theme semantic brushes -->
+
+    <SolidColorBrush x:Key="BrushBackground" Color="#F6FBF3" />
+    <SolidColorBrush x:Key="BrushSidebar" Color="#EEF4EC" />
+    <SolidColorBrush x:Key="BrushTitleBar" Color="#E4ECE1" />
+    <SolidColorBrush x:Key="BrushCard" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="BrushCard2" Color="#F2F7F0" />
+    <SolidColorBrush x:Key="BrushText" Color="#181D18" />
+    <SolidColorBrush x:Key="BrushTextSecondary" Color="#4F6353" />
+    <SolidColorBrush x:Key="BrushBorder" Color="#D7E3D9" />
+    <SolidColorBrush x:Key="BrushAccent" Color="#1B6C3F" />
+    <SolidColorBrush x:Key="BrushAccentWeak" Color="#A6F2BB" />
+    <SolidColorBrush x:Key="BrushOnAccent" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="BrushGood" Color="#1B6C3F" />
+    <SolidColorBrush x:Key="BrushWarn" Color="#946000" />
+    <SolidColorBrush x:Key="BrushError" Color="#BA1A1A" />
+    <SolidColorBrush x:Key="BrushTertiary" Color="#3A646F" />
+
+    <LinearGradientBrush x:Key="BrushWallpaper" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#DCECE0" Offset="0.0" />
+        <GradientStop Color="#C3D8C9" Offset="0.5" />
+        <GradientStop Color="#AECBB6" Offset="1.0" />
+    </LinearGradientBrush>
+
+</ResourceDictionary>

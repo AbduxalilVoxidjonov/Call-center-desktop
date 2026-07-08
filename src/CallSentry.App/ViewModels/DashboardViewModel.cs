@@ -1,0 +1,146 @@
+using System.Windows.Threading;
+using CallSentry.App.Common;
+using CallSentry.App.Models;
+using CallSentry.App.Services;
+using CallSentry.App.Services.Contracts;
+
+namespace CallSentry.App.ViewModels;
+
+/// <summary>
+/// Backs DashboardView. Wraps AppState with formatted/derived bindable properties and
+/// re-raises change notifications whenever the underlying AppState changes.
+/// </summary>
+public class DashboardViewModel : ObservableObject, IDisposable
+{
+    private readonly AppState _appState;
+    private readonly ISipGatewayService? _sip;
+    private readonly DispatcherTimer _durationTimer;
+
+    public DashboardViewModel(AppState appState, ISipGatewayService? sip = null)
+    {
+        _appState = appState;
+        _sip = sip;
+
+        _appState.PropertyChanged += OnAppStatePropertyChanged;
+
+        _durationTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+        _durationTimer.Tick += (_, _) => OnPropertyChanged(nameof(ActiveCallDurationDisplay));
+
+        ToggleServiceCommand = new RelayCommand(ToggleService);
+        SyncNowCommand = new RelayCommand(SyncNow);
+        OpenHistoryCommand = new RelayCommand(() => NavigateToHistoryRequested?.Invoke());
+        OpenSettingsCommand = new RelayCommand(() => NavigateToSettingsRequested?.Invoke());
+        ExitCommand = new RelayCommand(() => ExitRequested?.Invoke());
+
+        UpdateTimerState();
+    }
+
+    /// <summary>Raised when the "Tarixni ochish" button is clicked — the Shell/host wires this to switch the active tab.</summary>
+    public event Action? NavigateToHistoryRequested;
+
+    /// <summary>Raised when the "Sozlamalarni ochish" button is clicked — the Shell/host wires this to switch the active tab.</summary>
+    public event Action? NavigateToSettingsRequested;
+
+    /// <summary>Raised when the "Chiqish" button is clicked — the integrator wires this to the same exit path as the tray's "Chiqish" menu item.</summary>
+    public event Action? ExitRequested;
+
+    public RelayCommand ToggleServiceCommand { get; }
+    public RelayCommand SyncNowCommand { get; }
+    public RelayCommand OpenHistoryCommand { get; }
+    public RelayCommand OpenSettingsCommand { get; }
+    public RelayCommand ExitCommand { get; }
+
+    public bool HasActiveCall => _appState.CurrentCall != null;
+
+    public CallRecord? CurrentCall => _appState.CurrentCall;
+
+    public string ActiveCallDurationDisplay
+    {
+        get
+        {
+            var call = _appState.CurrentCall;
+            if (call == null) return "00:00";
+            var start = call.AnsweredAt ?? call.StartedAt;
+            var elapsed = DateTimeOffset.UtcNow - start;
+            if (elapsed < TimeSpan.Zero) elapsed = TimeSpan.Zero;
+            return elapsed.TotalHours >= 1
+                ? $"{(int)elapsed.TotalHours}:{elapsed.Minutes:D2}:{elapsed.Seconds:D2}"
+                : $"{elapsed.Minutes:D2}:{elapsed.Seconds:D2}";
+        }
+    }
+
+    public bool IsLoggedIn => _appState.IsLoggedIn;
+    public string AgentDisplayName => _appState.AgentDisplayName;
+
+    public ConnectionState WsState => _appState.WsState;
+    public SipRegistrationState SipState => _appState.SipState;
+    public ServiceRunState ServiceState => _appState.ServiceState;
+
+    public DateTimeOffset? LastSyncAt => _appState.LastSyncAt;
+    public int PendingSyncCount => _appState.PendingSyncCount;
+    public string OverallHealth => _appState.OverallHealth;
+
+    private void OnAppStatePropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        switch (e.PropertyName)
+        {
+            case nameof(AppState.CurrentCall):
+                OnPropertyChanged(nameof(HasActiveCall));
+                OnPropertyChanged(nameof(CurrentCall));
+                OnPropertyChanged(nameof(ActiveCallDurationDisplay));
+                UpdateTimerState();
+                break;
+            case nameof(AppState.IsLoggedIn):
+                OnPropertyChanged(nameof(IsLoggedIn));
+                break;
+            case nameof(AppState.AgentDisplayName):
+                OnPropertyChanged(nameof(AgentDisplayName));
+                break;
+            case nameof(AppState.WsState):
+                OnPropertyChanged(nameof(WsState));
+                break;
+            case nameof(AppState.SipState):
+                OnPropertyChanged(nameof(SipState));
+                break;
+            case nameof(AppState.ServiceState):
+                OnPropertyChanged(nameof(ServiceState));
+                break;
+            case nameof(AppState.LastSyncAt):
+                OnPropertyChanged(nameof(LastSyncAt));
+                break;
+            case nameof(AppState.PendingSyncCount):
+                OnPropertyChanged(nameof(PendingSyncCount));
+                break;
+            case nameof(AppState.OverallHealth):
+                OnPropertyChanged(nameof(OverallHealth));
+                break;
+        }
+    }
+
+    private void UpdateTimerState()
+    {
+        if (HasActiveCall) _durationTimer.Start();
+        else _durationTimer.Stop();
+    }
+
+    private void ToggleService()
+    {
+        // TODO: wire to the real background service start/stop once the hosting
+        // integration (Microsoft.Extensions.Hosting IHostedService) is available —
+        // for now this only flips the observable state so the UI reflects intent.
+        _appState.ServiceState = _appState.ServiceState == ServiceRunState.Running
+            ? ServiceRunState.Stopped
+            : ServiceRunState.Running;
+    }
+
+    private void SyncNow()
+    {
+        // TODO: wire to OfflineQueueService.SyncNow() (or equivalent) once available.
+    }
+
+    public void Dispose()
+    {
+        _appState.PropertyChanged -= OnAppStatePropertyChanged;
+        _durationTimer.Stop();
+    }
+}

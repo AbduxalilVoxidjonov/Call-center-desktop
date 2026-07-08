@@ -87,4 +87,7 @@ public class AppState : ObservableObject
     }
 
     public void RaiseHealthChanged() => OnPropertyChanged(nameof(OverallHealth));
+
+    /// <summary>Rolling list of recent WS/SIP diagnostic events, shown in Settings &gt; Diagnostika.</summary>
+    public System.Collections.ObjectModel.ObservableCollection<string> RecentDiagnostics { get; } = new();
 }
