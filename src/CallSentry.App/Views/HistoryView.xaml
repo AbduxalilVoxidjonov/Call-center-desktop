@@ -1,0 +1,111 @@
+<UserControl x:Class="CallSentry.App.Views.HistoryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:conv="clr-namespace:CallSentry.App.Converters"
+             mc:Ignorable="d"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             d:DesignWidth="1000" d:DesignHeight="600">
+
+    <UserControl.Resources>
+        <conv:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter" />
+        <conv:DirectionToGlyphConverter x:Key="DirectionToGlyphConverter" />
+        <conv:DurationSecondsToTimeStringConverter x:Key="DurationSecondsToTimeStringConverter" />
+        <conv:SyncStatusToGlyphConverter x:Key="SyncStatusToGlyphConverter" />
+    </UserControl.Resources>
+
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Filters -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,16" VerticalAlignment="Center">
+            <TextBox Width="240" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                     Tag="Raqam yoki kontakt bo'yicha qidirish" />
+            <TextBlock Text="dan" Margin="16,0,8,0" VerticalAlignment="Center" Foreground="{DynamicResource BrushTextSecondary}" />
+            <DatePicker SelectedDate="{Binding FromDate}" />
+            <TextBlock Text="gacha" Margin="16,0,8,0" VerticalAlignment="Center" Foreground="{DynamicResource BrushTextSecondary}" />
+            <DatePicker SelectedDate="{Binding ToDate}" />
+            <Button Content="Qidirish" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding LoadCommand}" Margin="16,0,0,0" />
+        </StackPanel>
+
+        <!-- Master-detail -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <DataGrid Grid.Column="0"
+                      ItemsSource="{Binding Calls}"
+                      SelectedItem="{Binding SelectedCall, Mode=TwoWay}"
+                      AutoGenerateColumns="False"
+                      IsReadOnly="True"
+                      GridLinesVisibility="Horizontal"
+                      HeadersVisibility="Column"
+                      Background="{DynamicResource BrushCard}"
+                      Foreground="{DynamicResource BrushText}"
+                      BorderBrush="{DynamicResource BrushBorder}"
+                      RowBackground="{DynamicResource BrushCard}"
+                      AlternatingRowBackground="{DynamicResource BrushCard2}"
+                      HorizontalGridLinesBrush="{DynamicResource BrushBorder}"
+                      VerticalGridLinesBrush="{DynamicResource BrushBorder}"
+                      CanUserAddRows="False"
+                      Margin="0,0,16,0">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Vaqt" Binding="{Binding StartedAt, StringFormat='dd.MM.yyyy HH:mm'}" Width="140" />
+                    <DataGridTextColumn Header="Raqam/Kontakt" Binding="{Binding DisplayName}" Width="*" />
+                    <DataGridTextColumn Header="Yo'nalish" Binding="{Binding Direction, Converter={StaticResource DirectionToGlyphConverter}}" Width="80" />
+                    <DataGridTextColumn Header="Davomiylik" Binding="{Binding DurationSec, Converter={StaticResource DurationSecondsToTimeStringConverter}}" Width="90" />
+                    <DataGridTextColumn Header="Sinxronizatsiya" Binding="{Binding SyncStatus, Converter={StaticResource SyncStatusToGlyphConverter}}" Width="110" />
+                </DataGrid.Columns>
+            </DataGrid>
+
+            <!-- Detail panel -->
+            <Border Grid.Column="1"
+                    Style="{StaticResource CardBorderStyle}"
+                    Width="340"
+                    VerticalAlignment="Stretch"
+                    Visibility="{Binding HasSelectedCall, Converter={StaticResource BoolToVisibilityConverter}}">
+                <StackPanel>
+                    <TextBlock Text="{Binding SelectedCall.DisplayName}" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,4" />
+                    <TextBlock Text="{Binding SelectedCall.RemoteNumber}" Foreground="{DynamicResource BrushTextSecondary}" Margin="0,0,0,16" />
+
+                    <TextBlock Foreground="{DynamicResource BrushTextSecondary}" FontSize="12" Text="Yo'nalish" />
+                    <TextBlock Text="{Binding SelectedCall.Direction}" Margin="0,0,0,10" />
+
+                    <TextBlock Foreground="{DynamicResource BrushTextSecondary}" FontSize="12" Text="Boshlangan" />
+                    <TextBlock Text="{Binding SelectedCall.StartedAt, StringFormat='dd.MM.yyyy HH:mm:ss'}" Margin="0,0,0,10" />
+
+                    <TextBlock Foreground="{DynamicResource BrushTextSecondary}" FontSize="12" Text="Davomiylik" />
+                    <TextBlock Text="{Binding SelectedCall.DurationSec, Converter={StaticResource DurationSecondsToTimeStringConverter}}" Margin="0,0,0,10" />
+
+                    <TextBlock Foreground="{DynamicResource BrushTextSecondary}" FontSize="12" Text="Sinxronizatsiya holati" />
+                    <TextBlock Text="{Binding SelectedCall.SyncStatus}" Margin="0,0,0,16" />
+
+                    <Border Background="{DynamicResource BrushCard2}" CornerRadius="10" Padding="10" Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Text="Yozuvni tinglash" FontSize="12" Foreground="{DynamicResource BrushTextSecondary}" Margin="0,0,0,8" />
+                            <MediaElement x:Name="RecordingPlayer"
+                                          Source="{Binding SelectedCall.RecordingPath}"
+                                          LoadedBehavior="Manual"
+                                          UnloadedBehavior="Manual"
+                                          Height="0" />
+                            <StackPanel Orientation="Horizontal">
+                                <Button Content="▶ Ijro etish" Style="{StaticResource SecondaryButtonStyle}" Click="PlayButton_Click" Margin="0,0,8,0" />
+                                <Button Content="⏸ Pauza" Style="{StaticResource SecondaryButtonStyle}" Click="PauseButton_Click" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Button Content="Qayta yuborish"
+                            Style="{StaticResource SecondaryButtonStyle}"
+                            Command="{Binding ResendCommand}"
+                            Visibility="{Binding ShowResendButton, Converter={StaticResource BoolToVisibilityConverter}}" />
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

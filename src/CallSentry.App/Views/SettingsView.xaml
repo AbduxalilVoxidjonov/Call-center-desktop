@@ -1,0 +1,107 @@
+<UserControl x:Class="CallSentry.App.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:conv="clr-namespace:CallSentry.App.Converters"
+             mc:Ignorable="d"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             d:DesignWidth="900" d:DesignHeight="600">
+
+    <UserControl.Resources>
+        <conv:StringNotEmptyToVisibilityConverter x:Key="StringNotEmptyToVisibilityConverter" />
+    </UserControl.Resources>
+
+    <Grid Margin="24">
+        <TabControl Background="Transparent" BorderThickness="0">
+
+            <!-- Hisob -->
+            <TabItem Header="Hisob">
+                <Border Style="{StaticResource CardBorderStyle}" Width="480" HorizontalAlignment="Left" Margin="0,16,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Server manzili" Foreground="{DynamicResource BrushTextSecondary}" FontSize="12" Margin="0,0,0,4" />
+                        <TextBlock Text="{Binding ServerUrl}" FontWeight="SemiBold" Margin="0,0,0,12" />
+
+                        <TextBlock Text="Login" Foreground="{DynamicResource BrushTextSecondary}" FontSize="12" Margin="0,0,0,4" />
+                        <TextBlock Text="{Binding Login}" FontWeight="SemiBold" Margin="0,0,0,12" />
+
+                        <TextBlock Text="Agent ID" Foreground="{DynamicResource BrushTextSecondary}" FontSize="12" Margin="0,0,0,4" />
+                        <TextBlock Text="{Binding AgentId}" FontWeight="SemiBold" Margin="0,0,0,20" />
+
+                        <Button Content="Chiqish" Style="{StaticResource DangerButtonStyle}" Command="{Binding LogoutCommand}" HorizontalAlignment="Left" />
+                    </StackPanel>
+                </Border>
+            </TabItem>
+
+            <!-- GSM shlyuz -->
+            <TabItem Header="GSM shlyuz">
+                <Border Style="{StaticResource CardBorderStyle}" Width="480" HorizontalAlignment="Left" Margin="0,16,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Host" Foreground="{DynamicResource BrushTextSecondary}" FontSize="12" Margin="0,0,0,4" />
+                        <TextBox Text="{Binding GatewayHost, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12" />
+
+                        <TextBlock Text="HTTP port" Foreground="{DynamicResource BrushTextSecondary}" FontSize="12" Margin="0,0,0,4" />
+                        <TextBox Text="{Binding GatewayHttpPort, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12" />
+
+                        <TextBlock Text="SIP port" Foreground="{DynamicResource BrushTextSecondary}" FontSize="12" Margin="0,0,0,4" />
+                        <TextBox Text="{Binding SipListenPort, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12" />
+
+                        <TextBlock Text="SMS foydalanuvchi nomi" Foreground="{DynamicResource BrushTextSecondary}" FontSize="12" Margin="0,0,0,4" />
+                        <TextBox Text="{Binding GatewaySmsUsername, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12" />
+
+                        <TextBlock Text="SMS paroli" Foreground="{DynamicResource BrushTextSecondary}" FontSize="12" Margin="0,0,0,4" />
+                        <PasswordBox x:Name="GatewaySmsPasswordBox" PasswordChanged="GatewaySmsPasswordBox_PasswordChanged" Margin="0,0,0,16" />
+
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="Test ulanish" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding TestConnectionCommand}" Margin="0,0,12,0" />
+                            <Button Content="Saqlash" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding SaveCommand}" />
+                        </StackPanel>
+
+                        <TextBlock Text="{Binding TestConnectionResult}"
+                                   Margin="0,12,0,0"
+                                   TextWrapping="Wrap"
+                                   Visibility="{Binding TestConnectionResult, Converter={StaticResource StringNotEmptyToVisibilityConverter}}" />
+                    </StackPanel>
+                </Border>
+            </TabItem>
+
+            <!-- Xizmat -->
+            <TabItem Header="Xizmat">
+                <Border Style="{StaticResource CardBorderStyle}" Width="480" HorizontalAlignment="Left" Margin="0,16,0,0">
+                    <StackPanel>
+                        <CheckBox Content="Windows bilan avtomatik ishga tushirish"
+                                  IsChecked="{Binding AutoStartWithWindows}"
+                                  Margin="0,0,0,20" />
+
+                        <Button Content="Qayta ishga tushirish" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding RestartServiceCommand}" HorizontalAlignment="Left" />
+                    </StackPanel>
+                </Border>
+            </TabItem>
+
+            <!-- Diagnostika -->
+            <TabItem Header="Diagnostika">
+                <Grid Margin="0,16,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <Border Grid.Row="0" Style="{StaticResource CardBorderStyle}">
+                        <ListBox ItemsSource="{Binding Diagnostics}"
+                                 Background="Transparent"
+                                 BorderThickness="0"
+                                 FontFamily="Cascadia Code, Consolas, monospace"
+                                 FontSize="12" />
+                    </Border>
+
+                    <Button Grid.Row="1"
+                            Content="Log papkasini ochish"
+                            Style="{StaticResource SecondaryButtonStyle}"
+                            Command="{Binding OpenLogsFolderCommand}"
+                            HorizontalAlignment="Left"
+                            Margin="0,12,0,0" />
+                </Grid>
+            </TabItem>
+
+        </TabControl>
+    </Grid>
+</UserControl>

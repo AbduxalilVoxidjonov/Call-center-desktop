@@ -80,6 +80,40 @@ public class DashboardViewModel : ObservableObject, IDisposable
     public int PendingSyncCount => _appState.PendingSyncCount;
     public string OverallHealth => _appState.OverallHealth;
 
+    // ---- Display-formatted strings for the status cards (Uzbek UI text) ----
+
+    public string SessionStatusDisplay => IsLoggedIn ? "Onlayn" : "Oflayn";
+
+    public string WsStateDisplay => WsState switch
+    {
+        ConnectionState.Connected => "Ulangan",
+        ConnectionState.Connecting => "Ulanmoqda",
+        _ => "Uzilgan",
+    };
+
+    public string SipStateDisplay => SipState switch
+    {
+        SipRegistrationState.Registered => "Ro'yxatdan o'tgan",
+        SipRegistrationState.Registering => "Kutilmoqda",
+        _ => "Uzilgan",
+    };
+
+    public string ServiceStateDisplay => ServiceState switch
+    {
+        ServiceRunState.Running => "Ishlamoqda",
+        ServiceRunState.Starting => "Ishga tushirilmoqda",
+        ServiceRunState.Stopping => "To'xtatilmoqda",
+        _ => "To'xtatilgan",
+    };
+
+    public string ToggleServiceButtonText => ServiceState == ServiceRunState.Running
+        ? "Xizmatni o'chirish"
+        : "Xizmatni yoqish";
+
+    public string LastSyncDisplay => LastSyncAt.HasValue
+        ? LastSyncAt.Value.LocalDateTime.ToString("g")
+        : "Hech qachon";
+
     private void OnAppStatePropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
         switch (e.PropertyName)
@@ -92,21 +126,27 @@ public class DashboardViewModel : ObservableObject, IDisposable
                 break;
             case nameof(AppState.IsLoggedIn):
                 OnPropertyChanged(nameof(IsLoggedIn));
+                OnPropertyChanged(nameof(SessionStatusDisplay));
                 break;
             case nameof(AppState.AgentDisplayName):
                 OnPropertyChanged(nameof(AgentDisplayName));
                 break;
             case nameof(AppState.WsState):
                 OnPropertyChanged(nameof(WsState));
+                OnPropertyChanged(nameof(WsStateDisplay));
                 break;
             case nameof(AppState.SipState):
                 OnPropertyChanged(nameof(SipState));
+                OnPropertyChanged(nameof(SipStateDisplay));
                 break;
             case nameof(AppState.ServiceState):
                 OnPropertyChanged(nameof(ServiceState));
+                OnPropertyChanged(nameof(ServiceStateDisplay));
+                OnPropertyChanged(nameof(ToggleServiceButtonText));
                 break;
             case nameof(AppState.LastSyncAt):
                 OnPropertyChanged(nameof(LastSyncAt));
+                OnPropertyChanged(nameof(LastSyncDisplay));
                 break;
             case nameof(AppState.PendingSyncCount):
                 OnPropertyChanged(nameof(PendingSyncCount));

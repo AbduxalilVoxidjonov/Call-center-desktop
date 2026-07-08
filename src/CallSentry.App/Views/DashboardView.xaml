@@ -1,0 +1,135 @@
+<UserControl x:Class="CallSentry.App.Views.DashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:conv="clr-namespace:CallSentry.App.Converters"
+             mc:Ignorable="d"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             d:DesignWidth="900" d:DesignHeight="600">
+
+    <UserControl.Resources>
+        <conv:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter" />
+        <conv:DirectionToGlyphConverter x:Key="DirectionToGlyphConverter" />
+        <conv:StateToBrushConverter x:Key="StateToBrushConverter" />
+        <conv:HealthToBrushConverter x:Key="HealthToBrushConverter" />
+
+        <Style x:Key="StatusCardStyle" TargetType="Border" BasedOn="{StaticResource CardBorderStyle}">
+            <Setter Property="Margin" Value="0,0,12,12" />
+            <Setter Property="Width" Value="220" />
+        </Style>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="24">
+
+            <!-- Active call banner -->
+            <Border Background="{DynamicResource BrushAccentWeak}"
+                    CornerRadius="14"
+                    Padding="16"
+                    Margin="0,0,0,20"
+                    Visibility="{Binding HasActiveCall, Converter={StaticResource BoolToVisibilityConverter}}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <Border Grid.Column="0"
+                            Background="{DynamicResource BrushCard}"
+                            CornerRadius="20" Width="40" Height="40"
+                            Margin="0,0,12,0">
+                        <TextBlock Text="{Binding CurrentCall.Direction, Converter={StaticResource DirectionToGlyphConverter}}"
+                                   FontSize="18" FontWeight="Bold"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource BrushAccent}" />
+                    </Border>
+
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding CurrentCall.DisplayName}"
+                                   FontWeight="SemiBold" FontSize="16"
+                                   Foreground="{DynamicResource BrushOnAccent}" />
+                        <TextBlock Text="Faol qo'ng'iroq" FontSize="12"
+                                   Foreground="{DynamicResource BrushOnAccent}" Opacity="0.8" />
+                    </StackPanel>
+
+                    <TextBlock Grid.Column="2"
+                               Text="{Binding ActiveCallDurationDisplay}"
+                               FontFamily="Cascadia Code, Consolas, monospace"
+                               FontSize="22" FontWeight="Bold"
+                               Foreground="{DynamicResource BrushOnAccent}"
+                               VerticalAlignment="Center" />
+                </Grid>
+            </Border>
+
+            <!-- Status cards -->
+            <WrapPanel Orientation="Horizontal">
+
+                <Border Style="{StaticResource StatusCardStyle}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <Ellipse Width="10" Height="10" Fill="{Binding OverallHealth, Converter={StaticResource HealthToBrushConverter}}" VerticalAlignment="Center" />
+                            <TextBlock Text="Sessiya" Margin="8,0,0,0" Foreground="{DynamicResource BrushTextSecondary}" FontSize="12" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding SessionStatusDisplay}" FontWeight="SemiBold" FontSize="15" />
+                        <TextBlock Text="{Binding AgentDisplayName}" Foreground="{DynamicResource BrushTextSecondary}" FontSize="12" Margin="0,2,0,0" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource StatusCardStyle}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <Ellipse Width="10" Height="10" Fill="{Binding WsState, Converter={StaticResource StateToBrushConverter}}" VerticalAlignment="Center" />
+                            <TextBlock Text="WebSocket" Margin="8,0,0,0" Foreground="{DynamicResource BrushTextSecondary}" FontSize="12" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding WsStateDisplay}" FontWeight="SemiBold" FontSize="15" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource StatusCardStyle}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <Ellipse Width="10" Height="10" Fill="{Binding SipState, Converter={StaticResource StateToBrushConverter}}" VerticalAlignment="Center" />
+                            <TextBlock Text="GSM shlyuz / SIP" Margin="8,0,0,0" Foreground="{DynamicResource BrushTextSecondary}" FontSize="12" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding SipStateDisplay}" FontWeight="SemiBold" FontSize="15" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource StatusCardStyle}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <Ellipse Width="10" Height="10" Fill="{Binding ServiceState, Converter={StaticResource StateToBrushConverter}}" VerticalAlignment="Center" />
+                            <TextBlock Text="Xizmat holati" Margin="8,0,0,0" Foreground="{DynamicResource BrushTextSecondary}" FontSize="12" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding ServiceStateDisplay}" FontWeight="SemiBold" FontSize="15" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource StatusCardStyle}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <Ellipse Width="10" Height="10" Fill="{DynamicResource BrushTertiary}" VerticalAlignment="Center" />
+                            <TextBlock Text="Oxirgi sinxronizatsiya" Margin="8,0,0,0" Foreground="{DynamicResource BrushTextSecondary}" FontSize="12" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding LastSyncDisplay}" FontWeight="SemiBold" FontSize="15" />
+                        <TextBlock Foreground="{DynamicResource BrushTextSecondary}" FontSize="12" Margin="0,2,0,0">
+                            <Run Text="Kutilmoqda: " /><Run Text="{Binding PendingSyncCount, Mode=OneWay}" />
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+
+            </WrapPanel>
+
+            <!-- Actions -->
+            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                <Button Content="{Binding ToggleServiceButtonText}" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ToggleServiceCommand}" Margin="0,0,8,0" />
+                <Button Content="Hozir sinxronlash" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding SyncNowCommand}" Margin="0,0,8,0" />
+                <Button Content="Tarixni ochish" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding OpenHistoryCommand}" Margin="0,0,8,0" />
+                <Button Content="Sozlamalarni ochish" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding OpenSettingsCommand}" Margin="0,0,8,0" />
+                <Button Content="Chiqish" Style="{StaticResource DangerButtonStyle}" Command="{Binding ExitCommand}" />
+            </StackPanel>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
